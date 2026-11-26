@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Matrimonio</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04060c;--gold:#d4a24c;--rose:#3d8bff;--text:#eef3fa;--muted:#b9c4d4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;overflow:hidden}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.8) 100%)}
+.bar{position:fixed;left:0;right:0;height:7vh;background:#000;z-index:5}.bar.t{top:0}.bar.b{bottom:0}
+.slide{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;padding:12vh 6vw;z-index:3;pointer-events:none;opacity:0;transition:opacity .6s;overflow:auto}
+.slide.on{opacity:1;pointer-events:auto}
+.slide>*{max-width:600px;opacity:0;transform:translateY(30px);filter:blur(8px);transition:all .9s cubic-bezier(.2,.8,.2,1)}
+.slide.on>*{opacity:1;transform:none;filter:none}
+.slide.on>*:nth-child(2){transition-delay:.2s}.slide.on>*:nth-child(3){transition-delay:.4s}.slide.on>*:nth-child(4){transition-delay:.6s}.slide.on>*:nth-child(5){transition-delay:.8s}
+.k{letter-spacing:.35em;text-transform:uppercase;font-size:12px;font-weight:600;color:var(--gold)}
+.who{display:inline-block;margin:6px 0 4px;padding:6px 16px;border-radius:3px;text-transform:uppercase;background:linear-gradient(90deg,var(--gold),var(--rose));color:#04101f;font-weight:600;font-size:13px;letter-spacing:.08em;box-shadow:0 0 24px rgba(61,139,255,.5)}
+h1,h2{font-family:Oswald,'Arial Narrow',sans-serif;margin:.2em 0;line-height:1.02;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+h1{font-size:clamp(40px,7vw,88px);background:linear-gradient(90deg,var(--gold),var(--rose),var(--gold));background-size:200% auto;animation:sh 5s linear infinite;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(61,139,255,.45))}
+@keyframes sh{to{background-position:200% center}}
+h2{font-size:clamp(28px,4vw,48px);text-shadow:0 0 24px rgba(212,162,76,.35)}
+p{font-size:clamp(14px,1.45vw,18px);line-height:1.6;color:var(--muted);font-weight:300;margin:.5em 0}
+.cards{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.card{padding:12px 16px;border:1px solid rgba(212,162,76,.35);border-left:4px solid var(--gold);border-radius:3px;background:rgba(8,14,26,.8);backdrop-filter:blur(8px);box-shadow:0 0 22px rgba(212,162,76,.08)}
+.card b{color:var(--gold);font-family:Oswald,'Arial Narrow',sans-serif;font-size:19px;display:block;text-transform:uppercase;letter-spacing:.08em}
+.card span{font-size:14px;line-height:1.5;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips i{font-style:normal;font-size:12px;padding:6px 12px;border-radius:3px;text-transform:uppercase;letter-spacing:.06em;border:1px solid var(--rose);color:#cfe2ff;background:rgba(61,139,255,.12)}
+.cer{justify-content:flex-start;text-align:left}.cer>*{max-width:420px}
+.nav{position:fixed;bottom:calc(7vh + 14px);left:0;right:0;display:flex;justify-content:center;align-items:center;gap:16px;z-index:6;pointer-events:none}
+.nav>*{pointer-events:auto}
+.nav button{background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(212,162,76,.4);width:42px;height:42px;border-radius:4px;font-size:18px;cursor:pointer}
+.dots{display:flex;gap:8px}.dots i{width:8px;height:8px;border-radius:50%;background:#fff3;transition:.4s}.dots i.on{background:var(--gold);width:26px;border-radius:6px}
+@media(max-width:700px){.slide{justify-content:flex-start;padding-top:12vh}.cer>*{max-width:100%}}
+.w{display:inline-block;white-space:nowrap;margin-right:.25em}.l{display:inline-block;opacity:0;transform:translateY(40px) rotateX(-90deg);transition:all .7s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i)*35ms + .3s)}.slide.on .l{opacity:1;transform:none}
+#intro{position:fixed;inset:0;z-index:20;background:rgba(4,6,12,.9);display:flex;align-items:center;justify-content:center;text-align:center;transition:opacity 1.2s}#intro.hide{opacity:0;pointer-events:none}
+.ring{width:96px;height:60px;position:relative;margin:0 auto 10px}.ring:before,.ring:after{content:'';position:absolute;top:0;width:52px;height:52px;border-radius:50%;border:5px solid var(--gold);box-shadow:0 0 22px var(--gold);animation:pl 2.4s ease-in-out infinite}.ring:before{left:0}.ring:after{right:0;border-color:var(--rose);box-shadow:0 0 22px var(--rose);animation-delay:.4s}@keyframes pl{50%{transform:scale(1.18)}}
+#go{margin-top:18px;padding:12px 30px;border-radius:3px;text-transform:uppercase;letter-spacing:.15em;border:0;font-size:16px;font-weight:600;cursor:pointer;background:linear-gradient(90deg,var(--gold),var(--rose));color:#04101f;box-shadow:0 0 30px rgba(61,139,255,.6)}
+#pgw{position:fixed;top:7vh;left:0;right:0;height:3px;background:rgba(255,255,255,.1);z-index:6}#pg{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--rose));box-shadow:0 0 12px var(--rose);transition:width .8s}
+#snd{position:fixed;top:calc(7vh + 12px);right:14px;z-index:6;width:38px;height:38px;border-radius:4px;border:1px solid rgba(212,162,76,.4);background:rgba(255,255,255,.08);color:var(--gold);font-size:16px;cursor:pointer}
+#flash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(160,200,255,.5),transparent 70%)}#flash.f{animation:fl .9s ease-out}@keyframes fl{0%{opacity:1}100%{opacity:0}}
+body:after{content:'';position:fixed;inset:-50%;z-index:7;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}@keyframes gr{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-2%)}}
+.ch{position:fixed;z-index:30;pointer-events:none;font-size:26px;animation:up 1.5s ease-out forwards}@keyframes up{to{transform:translateY(-120px) scale(1.6);opacity:0}}
+#auto{position:fixed;top:calc(7vh + 12px);right:60px;z-index:6;height:38px;padding:0 12px;border-radius:4px;border:1px solid rgba(212,162,76,.4);background:rgba(255,255,255,.08);color:var(--gold);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}#auto.on{background:var(--gold);color:#04101f}
+#cnt{position:fixed;left:18px;bottom:calc(7vh + 22px);z-index:6;font-size:12px;letter-spacing:.2em;color:var(--muted)}
+#tip{position:fixed;z-index:25;max-width:240px;padding:8px 12px;background:#0b1424;border:1px solid var(--gold);border-left-width:4px;border-radius:3px;font-size:13px;color:var(--text);opacity:0;pointer-events:none;transition:opacity .3s}#tip.on{opacity:1}
+[data-x]{cursor:pointer;transition:box-shadow .3s,transform .3s}[data-x]:hover{box-shadow:0 0 22px rgba(61,139,255,.5);transform:translateY(-2px)}
+.slide:before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(4,6,12,.78) 0%,rgba(4,6,12,.4) 45%,transparent 72%)}
+p{text-shadow:0 1px 10px rgba(0,0,0,.9)}h2,.k{text-shadow:0 2px 14px rgba(0,0,0,.9)}
+@media(max-width:700px){.slide:before{background:linear-gradient(180deg,rgba(4,6,12,.85),rgba(4,6,12,.3) 75%,transparent)}#auto{right:56px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><div class="vig"></div><div class="bar t"></div><div class="bar b"></div>
+
+<section class="slide on"><div class="k">Presentación</div><h1>El Matrimonio</h1><p>Una historia de dos que se convierte en una sola.</p><p><b style="color:var(--gold)">Rivery · Jhonthan · Mathias</b></p></section>
+
+<section class="slide"><div class="k">01 · Orígenes</div><h2>¿Qué es el matrimonio y sus orígenes?</h2><span class="who">Presenta: Rivery</span><p>El matrimonio es una unión legal, social y afectiva entre dos personas, reconocida por la sociedad o el Estado. Desde la antigüedad ha existido en casi todas las culturas, aunque con formas distintas: antes servía para unir familias, administrar bienes o asegurar la descendencia.</p><p>Con el paso del tiempo ha evolucionado para dar más importancia al amor, el respeto y la decisión libre de cada persona.</p></section>
+
+<section class="slide"><div class="k">02 · Derechos y deberes</div><h2>Derechos y responsabilidades de los esposos</h2><span class="who">Presenta: Jhonthan</span><div class="cards"><div class="card" data-x="Dato: en muchos países también incluye derechos de herencia y de decisión médica."><b>Derechos</b><span>Protección legal de su relación, decisiones en conjunto y, en muchos países, beneficios económicos o de salud.</span></div><div class="card" data-x="Dato: la comunicación sincera es la base de la confianza en pareja."><b>Responsabilidades</b><span>Apoyarse mutuamente, respetarse, comunicarse con sinceridad y, si tienen hijos, cuidarlos y educarlos juntos.</span></div></div></section>
+
+<section class="slide"><div class="k">03 · Hoy</div><h2>Los retos actuales del matrimonio</h2><span class="who">Presenta: Mathias</span><div class="chips"><i data-x="Tip: reservar un momento fijo cada semana solo para la pareja.">Falta de tiempo</i><i data-x="Tip: escuchar primero y responder después.">Diferencias de opinión</i><i data-x="La confianza se reconstruye con honestidad y, a veces, con ayuda profesional.">Infidelidad</i><i data-x="Hoy existen muchos modelos de familia y se respetan más.">Cambios sociales</i></div><p>Muchas parejas los superan con diálogo, paciencia o ayuda profesional.</p><div class="card" data-x="Dato: varios países lo han aprobado en las últimas décadas."><b>Matrimonio igualitario</b><span>En muchos lugares se ha debatido y aprobado, ampliando esta institución a parejas del mismo sexo.</span></div></section>
+
+<section class="slide cer"><div class="k">La ceremonia</div><h1>Sí, acepto</h1><p>Dos personas, una decisión libre y un camino juntos.</p></section>
+
+<section class="slide cer"><div class="k">Final</div><h1>Gracias</h1><p>Amor, respeto y compromiso: lo que convierte a dos en una familia.</p><p><b style="color:var(--gold)">Rivery · Jhonthan · Mathias</b></p></section>
+
+<div id="intro"><div><div class="ring"></div><h1>El Matrimonio</h1><p>Rivery · Jhonthan · Mathias</p><button id="go">▶ Comenzar</button></div></div><div id="pgw"><div id="pg"></div></div><button id="auto" title="Auto-avance">Auto ▶</button><button id="snd" title="Silenciar / Activar música">🔊</button><div id="cnt">1 / 6</div><div id="tip"></div><div id="flash"></div>
+<div class="nav"><button id="p">‹</button><div class="dots"></div><button id="n">›</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const now=()=>performance.now()/1000;
+const slides=[...document.querySelectorAll('.slide')],dots=document.querySelector('.dots');
+slides.forEach(()=>dots.appendChild(document.createElement('i')));
+let cur=0,enterT=0,burst=false,burstT=0;
+function show(i){if(!go&&i!==0)return;const o=cur;cur=Math.max(0,Math.min(slides.length-1,i));
+ if(cur===4&&o<4){enterT=now();burst=false}
+ slides.forEach((s,k)=>s.classList.toggle('on',k===cur));[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===cur));const pg=document.getElementById('pg');if(pg)pg.style.width=(cur+1)/slides.length*100+'%';flash();document.getElementById('cnt').textContent=(cur+1)+' / '+slides.length;lastT=now()}
+function flash(){const f=document.getElementById('flash');f.classList.remove('f');void f.offsetWidth;f.classList.add('f')}
+document.getElementById('n').onclick=()=>show(cur+1);document.getElementById('p').onclick=()=>show(cur-1);
+addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key))show(cur+1);if(['ArrowLeft','PageUp'].includes(e.key))show(cur-1);if(e.key==='Home')show(0);if(e.key==='End')show(slides.length-1);if(e.key==='f'&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()});
+let sx=0,sy=0;addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)show(cur+(dx<0?1:-1))},{passive:true});
+let mx=0,my=0;addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+dots.children[0].classList.add('on');
+let go=false,ac,mg,mute=false,mi=0,auto=false,lastT=0;
+document.querySelectorAll('h2').forEach(h=>{const tx=h.textContent;h.textContent='';let n=0;tx.split(' ').forEach(w=>{const ws=document.createElement('span');ws.className='w';[...w].forEach(c=>{const l=document.createElement('span');l.className='l';l.textContent=c;l.style.setProperty('--i',n++);ws.appendChild(l)});h.appendChild(ws)})});
+function note(f,d,v,ty){const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=ty||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.12);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(mg);o.start();o.stop(n+d+.05)}
+function music(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();mg=ac.createGain();mg.gain.value=.14;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;lp.Q.value=.7;mg.connect(lp);lp.connect(ac.destination);const dl=ac.createDelay();dl.delayTime.value=.38;const fb=ac.createGain();fb.gain.value=.35;lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(ac.destination);
+ const ch=[[293.66,369.99,440],[220,277.18,329.63],[246.94,293.66,369.99],[185,220,277.18],[196,246.94,293.66],[293.66,369.99,440],[196,246.94,293.66],[220,277.18,329.63]],pt=[0,1,2,1,2,1,2,1];
+ setInterval(()=>{if(mute)return;const c=ch[Math.floor(mi/8)%8],s=mi%8;if(s===0)note(c[0]/4,2.8,.8,'triangle');note(c[pt[s]]*.5*(s%4===2?2:1),.9,.25,'triangle');if(s===0||s===4)note(c[2]*2,1.4,.12,'triangle');mi++},320)}
+const sb=document.getElementById('snd');sb.onclick=()=>{mute=!mute;sb.textContent=mute?'🔇':'🔊';if(mg)mg.gain.value=mute?0:.14};
+const ab=document.getElementById('auto');ab.onclick=()=>{auto=!auto;ab.classList.toggle('on',auto);ab.textContent=auto?'Auto ■':'Auto ▶';lastT=now()};
+setInterval(()=>{if(!auto||!go)return;if(now()-lastT>(cur===4?15:9)){if(cur<slides.length-1)show(cur+1);else{auto=false;ab.classList.remove('on');ab.textContent='Auto ▶'}}},500);
+const tip=document.getElementById('tip');let tipT;document.addEventListener('click',e=>{const el=e.target.closest('[data-x]');if(!el)return;const r=el.getBoundingClientRect();tip.textContent=el.dataset.x;tip.style.left=Math.max(8,Math.min(r.left,innerWidth-256))+'px';tip.style.top=(r.bottom+10>innerHeight-90?r.top-70:r.bottom+10)+'px';tip.classList.add('on');clearTimeout(tipT);tipT=setTimeout(()=>tip.classList.remove('on'),3800)});
+document.getElementById('go').onclick=()=>{go=true;music();document.getElementById('intro').classList.add('hide');slides[0].classList.remove('on');setTimeout(()=>show(0),80)};
+document.addEventListener('click',e=>{if(e.target.closest('button,[data-x]'))return;const h=document.createElement('span');h.textContent=['🔥','✨','💍','⭐'][Math.random()*4|0];h.className='ch';h.style.left=e.clientX+'px';h.style.top=e.clientY+'px';document.body.appendChild(h);setTimeout(()=>h.remove(),1500)});
+
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene();S.fog=new THREE.FogExp2(0x04060c,.035);
+const C=new THREE.PerspectiveCamera(50,1,.1,100);C.position.set(0,0,26);
+S.add(new THREE.AmbientLight(0xffffff,.45));
+const l1=new THREE.PointLight(0xffd28a,2.4,40);S.add(l1);
+const l2=new THREE.PointLight(0xff4f8b,2.2,40);S.add(l2);
+const l3=new THREE.SpotLight(0xffffff,2.2,30,.6,.5);l3.position.set(0,9,5);l3.target.position.set(0,-1.7,0);S.add(l3,l3.target);l3.castShadow=true;l3.shadow.mapSize.set(1024,1024);l3.shadow.bias=-.0004;
+
+// halo
+const hc=document.createElement('canvas');hc.width=hc.height=128;const hx=hc.getContext('2d');
+const gr=hx.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(160,190,255,.9)');gr.addColorStop(.4,'rgba(61,139,255,.3)');gr.addColorStop(1,'rgba(0,0,0,0)');hx.fillStyle=gr;hx.fillRect(0,0,128,128);
+const halo=new THREE.Mesh(new THREE.PlaneGeometry(7,7),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(hc),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+halo.position.z=-1;
+
+// anillos
+const gold=new THREE.MeshStandardMaterial({color:0xd4a24c,metalness:.9,roughness:.22});
+const rings=new THREE.Group();
+const r1=new THREE.Mesh(new THREE.TorusGeometry(1.3,.17,32,100),gold),r2=r1.clone();
+r1.position.x=-.7;r2.position.x=.7;r2.rotation.y=Math.PI/2;
+const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.28),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x2f7bff,emissiveIntensity:.7,roughness:0}));
+gem.position.set(-.7,1.5,0);
+rings.add(halo,r1,r2,gem);S.add(rings);
+
+// corazones
+const hs=new THREE.Shape();hs.moveTo(0,0);hs.bezierCurveTo(0,-.3,-.5,-.3,-.5,.1);hs.bezierCurveTo(-.5,.5,0,.7,0,1);hs.bezierCurveTo(0,.7,.5,.5,.5,.1);hs.bezierCurveTo(.5,-.3,0,-.3,0,0);
+const hg=new THREE.ExtrudeGeometry(hs,{depth:.2,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:4});
+const hearts=[];
+for(let i=0;i<10;i++){
+ const m=new THREE.Mesh(hg,new THREE.MeshStandardMaterial({color:i%3?0x2f7bff:0xd4a24c,metalness:.4,roughness:.3,emissive:0x001133}));
+ m.scale.setScalar(.22+Math.random()*.5);
+ m.position.set((Math.random()-.5)*22,(Math.random()-.5)*16,-2-Math.random()*8);
+ m.userData={v:.004+Math.random()*.01,r:(Math.random()-.5)*.03,p:Math.random()*6};
+ S.add(m);hearts.push(m);
+}
+const bars=[];for(let i=0;i<12;i++){const m=new THREE.Mesh(i%2?new THREE.OctahedronGeometry(.35):new THREE.BoxGeometry(.5,.5,.5),new THREE.MeshStandardMaterial({color:i%3?0x2f7bff:0xd4a24c,metalness:.9,roughness:.25}));m.position.set((Math.random()-.5)*22,(Math.random()-.5)*14,-2-Math.random()*8);m.userData={p:Math.random()*6};S.add(m);bars.push(m)}
+// particulas
+const N=700,pg=new THREE.BufferGeometry(),pa=new Float32Array(N*3);
+for(let i=0;i<N*3;i++)pa[i]=(Math.random()-.5)*30;
+pg.setAttribute('position',new THREE.BufferAttribute(pa,3));
+const pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0xd4a24c,size:.055,transparent:true,opacity:.85}));S.add(pts);
+// estrellas fugaces
+const stars=[];for(let i=0;i<4;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(1.6,.015,.015),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8}));s.userData={t:Math.random()*6};S.add(s);stars.push(s)}
+// petalos y confeti
+const cols=[0x2f7bff,0xd4a24c,0xffffff,0x8fb8ff,0x9fd8ff];
+const bits=[];
+for(let i=0;i<210;i++){
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(.12,.18),new THREE.MeshBasicMaterial({color:i<60?0xb8c4d6:cols[i%5],side:THREE.DoubleSide}));
+ const amb=i<60;m.userData={amb,vx:0,vy:0,vz:0,sp:Math.random()*3};
+ if(amb){m.position.set((Math.random()-.5)*20,Math.random()*14-7,-1-Math.random()*6)}else m.visible=false;
+ S.add(m);bits.push(m);
+}
+function fire(){bits.forEach(m=>{if(m.userData.amb)return;m.visible=true;m.position.set((Math.random()-.5)*.6,1.2,(Math.random()-.5)*.6);
+ m.userData.vx=(Math.random()-.5)*.14;m.userData.vy=.1+Math.random()*.16;m.userData.vz=(Math.random()-.3)*.1})}
+
+// escena de boda
+const W=new THREE.Group();S.add(W);W.scale.setScalar(.001);W.visible=false;
+const floor=new THREE.Mesh(new THREE.CircleGeometry(5,64),new THREE.MeshStandardMaterial({color:0x0d1420,metalness:.7,roughness:.22}));floor.rotation.x=-Math.PI/2;W.add(floor);
+const fr=new THREE.Mesh(new THREE.RingGeometry(4.8,5,64),new THREE.MeshBasicMaterial({color:0xd4a24c,side:THREE.DoubleSide}));fr.rotation.x=-Math.PI/2;fr.position.y=.01;W.add(fr);
+const arch=new THREE.Mesh(new THREE.TorusGeometry(2.3,.09,12,60,Math.PI),new THREE.MeshStandardMaterial({color:0xd4a24c,metalness:.8,roughness:.3}));arch.position.z=-1;W.add(arch);
+for(let i=0;i<46;i++){const a=Math.PI*i/45,f=new THREE.Mesh(new THREE.SphereGeometry(.1+Math.random()*.08,10,10),new THREE.MeshStandardMaterial({color:[0x2f7bff,0xffffff,0x8fb8ff,0xd4a24c][i%4],emissive:0x001020}));
+ f.position.set(Math.cos(a)*2.3+(Math.random()-.5)*.15,Math.sin(a)*2.3+(Math.random()-.5)*.15,-1+(Math.random()-.5)*.2);W.add(f)}
+function person(bride){
+ const g=new THREE.Group(),M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5},o||{}));
+ const white=M(0xffffff,{emissive:0x222222}),dark=M(0x16121c),skin=M(0xf1c9a5);
+ const add=(geo,mat,x,y,z,p)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);(p||g).add(m);return m};
+ if(bride){add(new THREE.ConeGeometry(.62,1.15,28),white,0,.58,0);add(new THREE.CylinderGeometry(.17,.22,.5,16),white,0,1.3,0)}
+ else{add(new THREE.CylinderGeometry(.09,.09,.85,12),dark,-.11,.42,0);add(new THREE.CylinderGeometry(.09,.09,.85,12),dark,.11,.42,0);add(new THREE.CylinderGeometry(.3,.24,.8,16),dark,0,1.25,0);add(new THREE.BoxGeometry(.16,.07,.05),M(0x2f7bff,{emissive:0x0a2a66}),0,1.62,.2)}
+ const hy=bride?1.8:1.9;
+ add(new THREE.SphereGeometry(.22,20,20),skin,0,hy,0);
+ const hair=add(new THREE.SphereGeometry(.235,20,20),M(bride?0x4a2a1a:0x14100c),0,hy+.04,-.04);hair.scale.set(1,.9,1);
+ add(new THREE.SphereGeometry(.03,8,8),dark,-.08,hy+.02,.2);add(new THREE.SphereGeometry(.03,8,8),dark,.08,hy+.02,.2);
+ if(!bride){const bd=add(new THREE.SphereGeometry(.2,16,16),M(0x14100c),0,hy-.07,.03);bd.scale.set(1,.7,1)}
+ if(bride){const v=add(new THREE.PlaneGeometry(.6,1.3),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.45,side:THREE.DoubleSide}),0,hy-.6,-.22)}
+ const arms=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*(bride?.27:.35),bride?1.52:1.58,0);g.add(p);add(new THREE.CylinderGeometry(.055,.05,.6,10),bride?white:dark,0,-.3,0,p);add(new THREE.SphereGeometry(.06,10,10),skin,0,-.62,0,p);return p});
+ if(bride){for(let i=0;i<9;i++){const a=i*2.4;add(new THREE.SphereGeometry(.07,10,10),M([0xffffff,0x2f7bff,0xd4a24c][i%3],{emissive:0x111111}),Math.cos(a)*.09,.95+Math.sin(a*1.3)*.07,.35+Math.sin(a)*.09)}add(new THREE.ConeGeometry(.06,.3,8),M(0x2e6b3a),0,.78,.35).rotation.x=Math.PI}
+ g.userData.arms=arms;return g;
+}
+const bride=person(true),groom=person(false);W.add(bride,groom);groom.scale.setScalar(1.1);bride.position.x=-5;groom.position.x=5;
+
+// props 3D por diapositiva
+const P=new THREE.Group();S.add(P);
+const gm=new THREE.MeshBasicMaterial({color:0xd4a24c,wireframe:true,transparent:true,opacity:.8}),pk=new THREE.MeshStandardMaterial({color:0x2f7bff,emissive:0x0a2a66,metalness:.3,roughness:.3});
+const globe=new THREE.Group();globe.add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.5,2),gm));globe.add(new THREE.Mesh(new THREE.SphereGeometry(1.35,24,24),new THREE.MeshStandardMaterial({color:0x0f1a33,emissive:0x0a1226})));
+const orb=[];for(let i=0;i<5;i++){const o=new THREE.Group(),sp=new THREE.Group(),s=new THREE.Mesh(new THREE.SphereGeometry(.12,12,12),i%2?pk:gold);s.position.x=2.1+i*.08;sp.add(s);o.add(sp,new THREE.Mesh(new THREE.TorusGeometry(2.1+i*.08,.008,6,80),gm));o.rotation.x=i*.7;o.rotation.y=i*1.1;o.userData={sp,s:.4+i*.15};globe.add(o);orb.push(o)}
+const sc=new THREE.Group(),pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,3,12),gold),base=new THREE.Mesh(new THREE.CylinderGeometry(.7,.85,.15,24),gold);base.position.y=-1.5;sc.add(pole,base);
+const beam=new THREE.Group();beam.position.y=1.5;sc.add(beam);beam.add(new THREE.Mesh(new THREE.BoxGeometry(3,.09,.09),gold));
+const pans=[-1,1].map(s=>{const p=new THREE.Group();p.position.x=s*1.45;beam.add(p);const l=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,1.1,6),gold);l.position.y=-.55;const d=new THREE.Mesh(new THREE.CylinderGeometry(.55,.4,.08,24),gold);d.position.y=-1.1;p.add(l,d);return p});
+const ph=new THREE.Mesh(hg,pk);ph.scale.setScalar(.5);ph.position.set(0,-1.05,0);pans[0].add(ph);const gemP=new THREE.Mesh(new THREE.OctahedronGeometry(.25),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xd4a24c,emissiveIntensity:.5}));gemP.position.y=-.85;pans[1].add(gemP);
+const bh=new THREE.Group(),hm=new THREE.Mesh(hg,pk);hm.position.set(0,-1.1,-.2);bh.add(hm);
+const sw=new THREE.Mesh(new THREE.TorusGeometry(1,.02,8,64),new THREE.MeshBasicMaterial({color:0x2f7bff,transparent:true}));bh.add(sw);
+const mini=[];for(let i=0;i<7;i++){const m=new THREE.Mesh(hg,i%2?gold:pk);m.scale.setScalar(.28);bh.add(m);mini.push(m)}
+[globe,sc,bh].forEach(g=>{g.scale.setScalar(.001);g.visible=false;P.add(g)});
+const carpet=new THREE.Mesh(new THREE.PlaneGeometry(1.3,5),new THREE.MeshStandardMaterial({color:0x13306b,roughness:.8}));carpet.rotation.x=-Math.PI/2;carpet.position.set(0,.02,1.2);W.add(carpet);
+[-.7,.7].forEach(x=>{const ed=new THREE.Mesh(new THREE.PlaneGeometry(.07,5),new THREE.MeshStandardMaterial({color:0xd4a24c,metalness:.6,roughness:.4}));ed.rotation.x=-Math.PI/2;ed.position.set(x,.03,1.2);W.add(ed)});
+const torch=[];[-1,1].forEach(sd=>{const co=new THREE.Mesh(new THREE.CylinderGeometry(.2,.26,3.2,20),new THREE.MeshStandardMaterial({color:0xe9e4da,roughness:.5}));co.position.set(sd*2.95,1.6,-1);W.add(co);
+ const cap=new THREE.Mesh(new THREE.BoxGeometry(.7,.14,.7),gold);cap.position.set(sd*2.95,3.25,-1);W.add(cap);
+ const fl=new THREE.Mesh(new THREE.SphereGeometry(.13,12,12),new THREE.MeshBasicMaterial({color:0xffb44d}));fl.position.set(sd*2.95,3.5,-1);W.add(fl);
+ const pl=new THREE.PointLight(0xffa85c,1.6,9);pl.position.set(sd*2.95,3.5,-.6);W.add(pl);torch.push(pl)});
+// invitados
+const guests=[];for(let i=0;i<12;i++){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.CylinderGeometry(.18,.26,.8,12),new THREE.MeshStandardMaterial({color:cols[i%5],roughness:.6})),h=new THREE.Mesh(new THREE.SphereGeometry(.17,14,14),new THREE.MeshStandardMaterial({color:0xe8b894}));b.position.y=.4;h.position.y=1;g.add(b,h);const side=i%2?1:-1,row=Math.floor(i/2);g.position.set(side*(3.7+(row%2)*.7),0,-1+row*.7);g.rotation.y=-side*Math.PI/2;W.add(g);guests.push(g)}
+const pulse=new THREE.Mesh(new THREE.TorusGeometry(1,.03,8,64),new THREE.MeshBasicMaterial({color:0xd4a24c,transparent:true,opacity:0}));pulse.position.y=1.3;W.add(pulse);
+W.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});[floor,carpet,pulse,fr].forEach(o=>o.castShadow=false);pulse.receiveShadow=false;
+// fuegos artificiales
+const fw=[];for(let i=0;i<6;i++){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(210),3));const m=new THREE.Points(g,new THREE.PointsMaterial({color:cols[i%5],size:.14,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));m.visible=false;m.userData={t:99,v:[]};S.add(m);fw.push(m)}
+function launch(f){const a=f.geometry.attributes.position.array;f.position.set((Math.random()-.5)*14,2+Math.random()*4,-6-Math.random()*3);f.userData.v=[];for(let i=0;i<70;i++){const th=Math.random()*6.28,ph2=Math.acos(2*Math.random()-1),s=.04+Math.random()*.05;f.userData.v.push(Math.sin(ph2)*Math.cos(th)*s,Math.cos(ph2)*s,Math.sin(ph2)*Math.sin(th)*s);a[i*3]=a[i*3+1]=a[i*3+2]=0}f.userData.t=0;f.visible=true}
+function updateProps(t,mob){
+ torch.forEach((l,i)=>{l.intensity=1.5+Math.sin(t*9+i*2)*.3+Math.random()*.15});const q=((now()-burstT)%1.6)/1.6;pulse.material.opacity=burst?(1-q)*.7:0;pulse.scale.setScalar(1+q*4);
+ bars.forEach(m=>{m.rotation.x+=.01;m.rotation.y+=.014;m.position.y+=Math.sin(t+m.userData.p)*.003});
+ const px=mob?0:3.4,py=mob?-2.3:0,ps=mob?.6:1;P.position.x+=(px-P.position.x)*.1;P.position.y+=(py-P.position.y)*.1;
+ [[globe,1],[sc,2],[bh,3]].forEach(([g,i])=>{const s=g.scale.x+((cur===i?ps:.001)-g.scale.x)*.07;g.scale.setScalar(s);g.visible=s>.02});
+ globe.rotation.y=t*.25;globe.rotation.x=.3;orb.forEach(o=>o.userData.sp.rotation.z=t*o.userData.s);
+ beam.rotation.z=Math.sin(t*1.2)*.18;pans.forEach(p=>p.rotation.z=-beam.rotation.z);sc.rotation.y=Math.sin(t*.5)*.4;
+ hm.scale.setScalar(2.2*(1+Math.pow(Math.max(0,Math.sin(t*3.2)),6)*.18));const k=(t*.8)%1;sw.scale.setScalar(1+k*2.5);sw.material.opacity=(1-k)*.8;bh.rotation.y=Math.sin(t*.6)*.5;
+ mini.forEach((m,i)=>{const a=t*.7+i*6.283/7;m.position.set(Math.cos(a)*2.4,Math.sin(a)*1.1,Math.sin(a*1.3)*.5);m.rotation.y=t*2});
+ guests.forEach((g,i)=>{g.position.y=burst?Math.abs(Math.sin(t*5+i))*.25:Math.sin(t*2+i)*.02});
+ if(cur===5&&Math.random()<.035){const f=fw.find(x=>!x.visible);if(f)launch(f)}
+ fw.forEach(f=>{if(!f.visible)return;const u=f.userData,a=f.geometry.attributes.position.array;u.t++;for(let i=0;i<70;i++){u.v[i*3+1]-=.0015;a[i*3]+=u.v[i*3];a[i*3+1]+=u.v[i*3+1];a[i*3+2]+=u.v[i*3+2]}f.geometry.attributes.position.needsUpdate=true;f.material.opacity=1-u.t/100;if(u.t>100)f.visible=false});
+}
+const cams=[[0,0,9],[0,.8,8],[-1.2,0,8.4],[-1,1,8],[0,.9,9.5],[0,.3,10]];
+let ly=0,tr=0;
+function resize(){renderer.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+const clock=new THREE.Clock();
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+function loop(){
+ const t=clock.getElapsedTime(),mob=innerWidth<700,cer=cur>=4;
+ const c=cams[cur];
+ const sway=cer?Math.sin(t*.3)*.9:0;
+ const ek=cer?(cur>4?1:Math.min(Math.max((now()-enterT-5.2)/1.5,0),1)):0,e2=now()-enterT;
+ let cx=c[0]+mx*1.2,cy=c[1]-my*.8,cz=c[2]+(mob?(cer?4:3):0);
+ if(cur===1){cx=Math.sin(t*.3)*3.2;cy=.8+Math.sin(t*.2)*.4;cz=8+Math.cos(t*.3)*1.2}
+ if(cur===4){cx=sway*.5+mx;cy=.9-ek*.5;cz=(mob?13:9.6)-Math.min(e2/6,1)-ek*3}
+ C.position.lerp(new THREE.Vector3(cx,cy,go?cz:26),.03);
+ ly+=((cer?-.6:0)-ly)*.04;C.lookAt(0,ly,0);
+ // anillos
+ const pr=cur>=1&&cur<=3;const tx=cer?0:(pr?(mob?1.5:5.4):(mob?0:3.2)),ty=cer?(mob?1.6:2.3)-ek*.3:(pr?(mob?3.2:2.5):(mob?-2.6:0)),ts=cer?.4+ek*.15:(pr?.28:(mob?.65:1));
+ rings.position.x+=(tx-rings.position.x)*.04;rings.position.y+=(ty-rings.position.y)*.04+Math.sin(t*1.2)*.004;
+ rings.scale.setScalar(rings.scale.x+(ts-rings.scale.x)*.04);
+ r1.rotation.x=t*.5;r2.rotation.x=-t*.45;rings.rotation.y=t*.25+cur*.8;gem.rotation.y=t*2;
+ halo.material.opacity=.7+Math.sin(t*2)*.3;gold.emissive.setHex(0xd4a24c);gold.emissiveIntensity=ek*(.35+.3*Math.sin(t*6));halo.scale.setScalar(1+ek*.8);
+ // boda
+ const ws=W.scale.x+((cer?1:0.001)-W.scale.x)*.05;W.scale.setScalar(ws);W.visible=ws>.02;W.position.set(0,-1.7,0);
+ if(cer){
+  const e=now()-enterT,p=Math.min(Math.max((e-.6)/4,0),1),k=ease(p),walking=p<1;
+  bride.position.x=-5+(5-.62)*k;groom.position.x=5-(5-.62)*k;
+  bride.rotation.y=Math.PI/2;groom.rotation.y=-Math.PI/2;
+  const bob=walking?Math.abs(Math.sin(t*7))*.07:0;bride.position.y=bob;groom.position.y=walking?Math.abs(Math.sin(t*7+1))*.07:0;
+  [bride,groom].forEach((g,i)=>{const a=g.userData.arms;
+   if(walking){a[0].rotation.x=Math.sin(t*7+i*3)*.5;a[1].rotation.x=-Math.sin(t*7+i*3)*.5}
+   else{a[0].rotation.x+=(-1.15-a[0].rotation.x)*.06;a[1].rotation.x+=(-1.15-a[1].rotation.x)*.06}});
+  const kiss=Math.min(Math.max((e-5.2)/1.5,0),1);
+  bride.rotation.x=kiss*.14;groom.rotation.x=kiss*.14;
+  if(kiss>.9&&!burst){burst=true;burstT=now();fire();flash();fw.slice(0,3).forEach(f=>{launch(f);f.position.set((Math.random()-.5)*4,1.5,-1.5)});if(ac&&!mute)[880,1108,1318,1760].forEach((f,i)=>setTimeout(()=>note(f,1.8,.22),i*120))}
+ }
+ // corazones
+ updateProps(t,mob);
+ hearts.forEach(h=>{h.position.y+=h.userData.v;h.rotation.y+=h.userData.r*2;h.rotation.z=Math.sin(t+h.userData.p)*.3;h.position.x+=Math.sin(t*.5+h.userData.p)*.002;if(h.position.y>8)h.position.y=-8});
+ // petalos/confeti
+ bits.forEach(m=>{const u=m.userData;
+  if(u.amb){m.position.y-=.012+u.sp*.003;m.position.x+=Math.sin(t+u.sp*5)*.008;if(m.position.y<-7)m.position.y=7}
+  else if(m.visible){u.vy-=.003;m.position.x+=u.vx;m.position.y+=u.vy;m.position.z+=u.vz;if(m.position.y<-4)m.visible=false}
+  m.rotation.x+=.05;m.rotation.y+=.07+u.sp*.01});
+ stars.forEach(s=>{s.userData.t+=.012;const q=s.userData.t%6;s.position.set(12-q*5,6-q*2.2,-5);s.rotation.z=-.4;s.material.opacity=q<2?Math.sin(q/2*Math.PI):0});
+ pts.rotation.y=t*.02;pts.rotation.x=t*.01;pts.position.x+=(mx*2-pts.position.x)*.05;pts.position.y+=(-my*1.5-pts.position.y)*.05;
+ l1.position.set(Math.sin(t*.7)*6,4,6);l2.position.set(-6,Math.cos(t*.6)*4,4);
+ renderer.render(S,C);requestAnimationFrame(loop);
+}
+loop();
+})();
+</script>
+</body>
+</html>
